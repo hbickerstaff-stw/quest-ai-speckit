@@ -8,6 +8,7 @@ services:
   - survey-builder-spa
   - fieldrep-glue
   - field-reporting-responses-spa
+  - participation-spa
 agents: []
 skills: []
-notes: Builder side is survey-builder-spa -> survey-builder-glue-app -> questions. Reporting side is field-reporting-responses-spa -> fieldrep-glue -> questions.
+notes: Builder side is survey-builder-spa -> survey-builder-glue-app -> questions. Reporting side is field-reporting-responses-spa -> fieldrep-glue -> questions. Participation side is participation-spa -> questions (participation API), with translations from survey-builder-glue-app; survey-builder-spa embeds participation-spa as its preview iframe.

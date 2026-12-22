@@ -45,6 +45,8 @@ flowchart LR
 | `.agentic/` agents, skills, docs, `integrity-manifest.json` | Yes | Installed once by `agentic-init` |
 | `.agentic/local/workspace.yaml` | No (gitignored) | Where each service lives on **your** machine |
 | `.agentic/local/scopes/<feature>/` | No (gitignored) | Generated workspace, instructions, launchers (contain local paths) |
+| `opencode.jsonc`, `.opencode/` | Yes | OpenCode setup for the hub: references to all services, agents, commands. See [Using OpenCode](using-opencode.md) |
+| `catalog/services/ai-speckit-orchestrator.code-workspace` | Yes | VS Code workspace with the hub and all six services, not scope-limited |
 
 ## One-time setup
 
@@ -144,7 +146,7 @@ flowchart TD
 
 ## Worked example
 
-The `survey-diy` group has five services. The catalog drafts these integrations (all still `verified: false`):
+The `survey-diy` group has six services. The catalog drafts these integrations (all still `verified: false`):
 
 ```mermaid
 flowchart LR
@@ -156,9 +158,13 @@ flowchart LR
     BSPA -.-> AISG[("ai-survey-generator<br/>external")]
     BGLUE -.-> AISG
     RSPA -.-> PRG[("postrep-glue<br/>external")]
+    PSPA[participation-spa] -->|http| Q
+    PSPA -->|http| BGLUE
+    PSPA -. postMessage .-> BSPA
+    PSPA -.-> MAIN[("main-app<br/>external")]
 ```
 
-Take a reporting-side feature that touches three of the five services:
+Take a reporting-side feature that touches three of the six services:
 
 ```bash
 $AGENTIC scope init --workspace . --feature DIY-9869-multitext --group survey-diy \
@@ -214,6 +220,8 @@ Catalog files use a small YAML subset: block maps and lists, inline flat lists (
 - **Claude Code only reads `.claude/` config from its working directory**, which is why launchers start in the hub and add services with `--add-dir`.
 - **`chat.instructionsFilesLocations`** (the VS Code setting that loads `scope.instructions.md`) has not been verified in your VS Code version. If the instructions do not load, attach `scope.md` to the chat.
 - **Scope is guidance, not enforcement.** It narrows what agents see and tells them the rules; it does not block edits at the file-system level.
+- **OpenCode is not scope-limited.** `scope generate` produces no OpenCode launcher. OpenCode sessions started in the hub see all catalogued services and follow `scope.yaml` as an instruction only. See [Using OpenCode](using-opencode.md).
+- **Service names must match in three places:** the catalog `name`, the key in `.agentic/local/workspace.yaml`, and the reference alias in `opencode.jsonc`. When you add a service, update all three.
 
 ## Command reference
 
